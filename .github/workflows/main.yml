@@ -52,13 +52,22 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
+      - name: Use preinstalled Android SDK
         run: |
-          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          if [ -z "$ANDROID_HOME" ]; then
+            echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+            echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+            echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
+          fi
+          echo "SDK at: ${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+
+      - name: Accept licences and add SDK 34
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0" || true
+          sdkmanager --list_installed | head -20 || true
 
       - name: Install JS dependencies
         working-directory: ${{ env.PROJECT_ROOT }}
@@ -66,7 +75,7 @@ jobs:
 
       - name: Point Gradle at the SDK
         working-directory: ${{ env.PROJECT_ROOT }}
-        run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+        run: echo "sdk.dir=${ANDROID_HOME:-/usr/local/lib/android/sdk}" > android/local.properties
 
       - name: Build release APK and AAB
         working-directory: ${{ env.PROJECT_ROOT }}/android
