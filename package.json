@@ -1,0 +1,41 @@
+{
+  "name": "ruiword-player",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ruiword Player - public domain streaming and offline downloads from the Internet Archive",
+  "scripts": {
+    "start": "react-native start",
+    "android": "react-native run-android",
+    "android:release": "cd android && ./gradlew assembleRelease",
+    "android:bundle": "cd android && ./gradlew bundleRelease",
+    "android:clean": "cd android && ./gradlew clean",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/run-unit-tests.js"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "1.23.1",
+    "@react-navigation/bottom-tabs": "6.5.20",
+    "@react-navigation/native": "6.1.17",
+    "@react-navigation/native-stack": "6.9.26",
+    "react": "18.2.0",
+    "react-native": "0.74.5",
+    "react-native-blob-util": "0.19.11",
+    "react-native-orientation-locker": "1.7.0",
+    "react-native-safe-area-context": "4.10.5",
+    "react-native-screens": "3.31.1",
+    "react-native-video": "6.4.5"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.24.7",
+    "@babel/preset-env": "^7.24.7",
+    "@babel/runtime": "^7.24.7",
+    "@react-native/babel-preset": "0.74.87",
+    "@react-native/metro-config": "0.74.87",
+    "@react-native/typescript-config": "0.74.87",
+    "@types/react": "^18.2.79",
+    "typescript": "5.4.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

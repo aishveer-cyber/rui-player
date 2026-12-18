@@ -1,0 +1,16 @@
+{
+  "name": "RuiwordPlayer",
+  "displayName": "Ruiword Player",
+  "version": "1.0.0",
+  "android": {
+    "package": "com.ruiword.player",
+    "versionCode": 1,
+    "permissions": [
+      "android.permission.INTERNET",
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.WAKE_LOCK",
+      "android.permission.WRITE_EXTERNAL_STORAGE",
+      "android.permission.READ_MEDIA_VIDEO"
+    ]
+  }
+}
