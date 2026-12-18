@@ -15,6 +15,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Locate project
+        run: |
+          ROOT=""
+          for d in . ruiword-player rui-player app; do
+            if [ -f "$d/android/gradlew" ]; then ROOT="$d"; break; fi
+          done
+          if [ -z "$ROOT" ]; then
+            ZIP=$(ls -1 *.zip 2>/dev/null | head -1)
+            if [ -n "$ZIP" ]; then
+              echo "Unpacking $ZIP"
+              mkdir -p _extract
+              unzip -q "$ZIP" -d _extract
+              GRADLEW=$(find _extract -type f -path '*/android/gradlew' | head -1)
+              if [ -n "$GRADLEW" ]; then
+                ROOT=$(dirname "$(dirname "$GRADLEW")")
+              fi
+            fi
+          fi
+          if [ -z "$ROOT" ] || [ ! -f "$ROOT/android/gradlew" ]; then
+            echo "ERROR: could not find the project (looked for android/gradlew)."
+            ls -la
+            exit 1
+          fi
+          echo "Using project root: $ROOT"
+          echo "PROJECT_ROOT=$ROOT" >> "$GITHUB_ENV"
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -25,7 +51,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: npm
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -36,14 +61,16 @@ jobs:
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
 
       - name: Install JS dependencies
+        working-directory: ${{ env.PROJECT_ROOT }}
         run: npm ci
 
       - name: Point Gradle at the SDK
+        working-directory: ${{ env.PROJECT_ROOT }}
         run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 
       - name: Build release APK and AAB
+        working-directory: ${{ env.PROJECT_ROOT }}/android
         run: |
-          cd android
           chmod +x gradlew
           ./gradlew assembleRelease bundleRelease --no-daemon
 
@@ -51,12 +78,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ruiword-player-apk
-          path: android/app/build/outputs/apk/release/*.apk
+          path: ${{ env.PROJECT_ROOT }}/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
           name: ruiword-player-aab
-          path: android/app/build/outputs/bundle/release/*.aab
+          path: ${{ env.PROJECT_ROOT }}/android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
